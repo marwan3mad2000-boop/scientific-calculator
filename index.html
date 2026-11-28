@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CalcPro — Scientific Calculator</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',system-ui,sans-serif}
+body{min-height:100vh;background:#0b0f19;display:flex;justify-content:center;align-items:center;padding:20px}
+.calc{width:100%;max-width:360px;background:#111827;border:1px solid #1f2937;border-radius:24px;padding:20px;box-shadow:0 30px 60px rgba(0,0,0,.6)}
+.display{background:#0b0f19;border-radius:14px;padding:20px;margin-bottom:16px;text-align:right;min-height:90px;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden}
+.expr{color:#6b7280;font-size:.9rem;min-height:1.2em;word-break:break-all}
+.result{color:#f9fafb;font-size:2.4rem;font-weight:700;word-break:break-all}
+.keys{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+button{padding:14px 0;border:none;border-radius:12px;font-size:1rem;font-weight:600;cursor:pointer;background:#1f2937;color:#e5e7eb;transition:filter .15s,transform .1s}
+button:hover{filter:brightness(1.3)}
+button:active{transform:scale(.95)}
+.fn{background:#164e63;color:#67e8f9;font-size:.85rem}
+.op{background:#312e81;color:#a5b4fc}
+.eq{background:linear-gradient(90deg,#6366f1,#06b6d4);color:#fff;grid-column:span 2}
+.danger{background:#7f1d1d;color:#fca5a5}
+</style>
+</head>
+<body>
+<div class="calc">
+<div class="display"><div class="expr" id="expr"></div><div class="result" id="res">0</div></div>
+<div class="keys">
+<button class="fn" onclick="fn('sin')">sin</button><button class="fn" onclick="fn('cos')">cos</button><button class="fn" onclick="fn('tan')">tan</button><button class="fn" onclick="fn('sqrt')">√</button><button class="danger" onclick="clr()">C</button>
+<button class="fn" onclick="fn('log')">log</button><button class="fn" onclick="fn('ln')">ln</button><button class="fn" onclick="ins('^')">xʸ</button><button class="fn" onclick="fn('inv')">1/x</button><button class="danger" onclick="back()">⌫</button>
+<button onclick="ins('7')">7</button><button onclick="ins('8')">8</button><button onclick="ins('9')">9</button><button class="op" onclick="ins('/')">÷</button><button class="op" onclick="ins('(')">(</button>
+<button onclick="ins('4')">4</button><button onclick="ins('5')">5</button><button onclick="ins('6')">6</button><button class="op" onclick="ins('*')">×</button><button class="op" onclick="ins(')')">)</button>
+<button onclick="ins('1')">1</button><button onclick="ins('2')">2</button><button onclick="ins('3')">3</button><button class="op" onclick="ins('-')">−</button><button class="fn" onclick="ins('π')">π</button>
+<button onclick="ins('0')">0</button><button onclick="ins('.')">.</button><button class="fn" onclick="fn('neg')">±</button><button class="op" onclick="ins('+')">+</button><button class="fn" onclick="fn('pct')">%</button>
+<button class="eq" onclick="eq()">=</button>
+</div>
+</div>
+<script>
+let cur='';
+const exprEl=document.getElementById('expr'),resEl=document.getElementById('res');
+function ins(c){cur+=c;exprEl.textContent=cur;preview()}
+function clr(){cur='';exprEl.textContent='';resEl.textContent='0'}
+function back(){cur=cur.slice(0,-1);exprEl.textContent=cur;preview()}
+function fn(f){
+let v=evaluate(cur);if(v===null)return;
+let r;
+switch(f){case 'sin':r=Math.sin(v*Math.PI/180);break;case 'cos':r=Math.cos(v*Math.PI/180);break;
+case 'tan':r=Math.tan(v*Math.PI/180);break;case 'sqrt':r=Math.sqrt(v);break;
+case 'log':r=Math.log10(v);break;case 'ln':r=Math.log(v);break;
+case 'inv':r=1/v;break;case 'neg':r=-v;break;case 'pct':r=v/100;break}
+if(!isFinite(r)||isNaN(r)){resEl.textContent='Error';return}
+cur=String(round(r));exprEl.textContent=cur;resEl.textContent=cur;
+}
+function round(n){return Math.round(n*1e10)/1e10}
+function evaluate(s){
+if(!s)return null;
+let js=s.replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-').replace(/π/g,'Math.PI').replace(/\^/g,'**');
+if(!/^[\d+\-*/().\sMathPI*]+$/.test(js.replace(/Math\.PI/g,'P')))return null;
+try{let r=Function('"use strict";return('+js+')')();return typeof r==='number'&&isFinite(r)?round(r):null}catch(e){return null}
+}
+function preview(){let v=evaluate(cur);resEl.textContent=v===null?'…':v}
+function eq(){let v=evaluate(cur);if(v===null){resEl.textContent='Error';return}cur=String(v);exprEl.textContent=cur+' =';resEl.textContent=v}
+document.addEventListener('keydown',e=>{
+if(/[0-9+\-*/().^]/.test(e.key))ins(e.key);
+else if(e.key==='Enter')eq();else if(e.key==='Backspace')back();else if(e.key==='Escape')clr();
+});
+</script>
+</body>
+</html>
